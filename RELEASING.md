@@ -40,6 +40,9 @@ release does, including getting a publish token from npm, and stops before the u
   (narraleaf-react > Settings > Trusted publishing) must name GitHub Actions,
   `NarraLeaf` / `narraleaf-react`, workflow `publish.yml`, environment `npm`, with npm publish
   allowed. Only an owner of the package on npm can change it. Then re-run the job.
+- **"Your lockfile needs to be updated".** The workflow installs exactly what `yarn.lock` says
+  (`--frozen-lockfile`). Whoever changes `package.json`'s dependencies runs `yarn install` and
+  commits the updated `yarn.lock` with them.
 - **"You cannot publish over the previously published versions".** That version is already on npm,
   and npm never takes a version number twice. Bump to the next one.
 - **Anything passing** (the network, the registry). Re-run the job; a version that made it to npm is

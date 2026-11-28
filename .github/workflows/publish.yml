@@ -53,12 +53,14 @@ jobs:
       - name: Update npm
         run: npm install --global npm@^11.5.1
 
+      # From the committed lockfile, never fresh: fresh resolution once picked up a newer
+      # @types/react that no longer type-checks against motion 11, and the build broke on CI only.
       - name: Install dependencies
         env:
           HUSKY: "0"
         run: |
           corepack enable
-          yarn install --non-interactive
+          yarn install --frozen-lockfile --non-interactive
 
       - name: Work out what to publish
         id: plan
