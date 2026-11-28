@@ -6,8 +6,9 @@
 node_modules
 npm-debug.log
 yarn-error.log
+# yarn.lock is committed: the publish workflow installs from it, so a release is built with the
+# versions the maintainers build with, not whatever the ranges resolve to that day.
 package-lock.json
-yarn.lock
 
 # Production build
 /dist/
