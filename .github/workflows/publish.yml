@@ -1,0 +1,151 @@
+# Publishes narraleaf-react to npm through trusted publishing (OIDC). No npm token exists anywhere in
+# this repository or its secrets: npm trusts this file, in this repository, running in the `npm`
+# environment, and hands the job a short-lived publish token for this one package.
+#
+# Releasing - anyone who can push to the repository can do it, see RELEASING.md:
+#   1. Bump "version" in package.json, commit it as `publish: X.Y.Z` and get it onto master.
+#   2. Tag that commit vX.Y.Z and push the tag. The tag has to be v + the version in package.json.
+#
+# Run by hand (Actions > Publish to npm > Run workflow) it rehearses instead: it installs, lints,
+# builds and packs, exchanges the token like a real publish would, and stops before the upload.
+#
+# npm's trust is bound to this file name and to the environment name. Renaming either breaks
+# publishing until the trusted publisher on npmjs.com (package Settings) is changed to match.
+
+name: Publish to npm
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # The environment only lets v* tags, master and develop through, and lists every publish under
+    # the repository's Deployments.
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      # The sources mix CRLF and LF and the lint rule wants CRLF, which is what a Windows checkout
+      # produces. Check out the same way, or prepublishOnly's lint fails on every LF file.
+      - name: Check out with CRLF line endings
+        run: git config --global core.autocrlf true
+
+      - uses: actions/checkout@v4
+
+      # No registry-url: setup-node would write an .npmrc with a placeholder token, and a failed
+      # token exchange would then surface as a baffling E404 instead of "not logged in".
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - name: Update npm
+        run: npm install --global npm@^11.5.1
+
+      - name: Install dependencies
+        env:
+          HUSKY: "0"
+        run: |
+          corepack enable
+          yarn install --non-interactive
+
+      - name: Work out what to publish
+        id: plan
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          version=$(node -p "require('./package.json').version")
+
+          if [ "$EVENT" = "push" ] && [ "$REF_TYPE" = "tag" ]; then
+            if [ "$REF_NAME" != "v$version" ]; then
+              echo "::error::Tag $REF_NAME does not match package.json, which says $version. Tag the commit that bumps the version, as v$version."
+              exit 1
+            fi
+            dry_run=false
+          else
+            dry_run=true
+          fi
+
+          # A release goes out as latest. A prerelease goes out under its first identifier
+          # (1.6.0-beta.2 -> beta), or under next when that identifier is a number (1.6.0-0).
+          dist_tag=""
+          if [[ "$version" == *-* ]]; then
+            id=${version#*-}
+            id=${id%%.*}
+            if [[ -z "$id" || "$id" =~ ^[0-9]+$ ]]; then dist_tag=next; else dist_tag=$id; fi
+          fi
+
+          status=$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/narraleaf-react/$version")
+          case "$status" in
+            200) published=true ;;
+            404) published=false ;;
+            *) echo "::error::The registry answered $status for narraleaf-react@$version"; exit 1 ;;
+          esac
+
+          {
+            echo "version=$version"
+            echo "dry_run=$dry_run"
+            echo "dist_tag=$dist_tag"
+            echo "published=$published"
+          } >> "$GITHUB_OUTPUT"
+          echo "narraleaf-react@$version, dist-tag ${dist_tag:-latest}, dry run: $dry_run, already on npm: $published"
+
+      - name: Publish
+        if: steps.plan.outputs.dry_run == 'true' || steps.plan.outputs.published == 'false'
+        shell: bash
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+          DRY_RUN: ${{ steps.plan.outputs.dry_run }}
+          DIST_TAG: ${{ steps.plan.outputs.dist_tag }}
+          PUBLISHED: ${{ steps.plan.outputs.published }}
+        run: |
+          set -euo pipefail
+          args=(publish --loglevel verbose)
+          if [ -n "$DIST_TAG" ]; then args+=(--tag "$DIST_TAG"); fi
+          if [ "$DRY_RUN" = "true" ]; then
+            args+=(--dry-run)
+            # A rehearsal of a version that is already out would stop at npm's "cannot publish
+            # over" check before reaching the token exchange. --force skips that check only; with
+            # --dry-run nothing is uploaded.
+            if [ "$PUBLISHED" = "true" ]; then args+=(--force); fi
+          fi
+
+          npm "${args[@]}" 2>&1 | tee "$RUNNER_TEMP/publish.log"
+
+          if [ "$DRY_RUN" = "true" ]; then
+            # A real publish without a token fails on its own; a dry run only warns. Check that npm
+            # actually got a token from the exchange.
+            if ! grep -q "oidc Successfully retrieved and set token" "$RUNNER_TEMP/publish.log"; then
+              echo "::error::npm did not get a publish token through trusted publishing. On npmjs.com, narraleaf-react > Settings > Trusted publishing must name GitHub Actions, NarraLeaf / narraleaf-react, workflow publish.yml, environment npm, with npm publish allowed."
+              exit 1
+            fi
+            echo "Rehearsed narraleaf-react@$VERSION: the build passed and npm issued a publish token. Nothing was uploaded." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Published narraleaf-react@$VERSION under ${DIST_TAG:-latest}. It can take a few minutes to show on npm." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Explain a failed publish
+        if: failure() && steps.plan.outputs.dry_run == 'false'
+        run: |
+          echo "::error::If npm said ENEEDAUTH, E401, E403 or E404, the token exchange failed: on npmjs.com, narraleaf-react > Settings > Trusted publishing must name GitHub Actions, NarraLeaf / narraleaf-react, workflow publish.yml, environment npm, with npm publish allowed. Re-run this job once it does."
+
+      - name: Nothing to publish
+        if: steps.plan.outputs.dry_run == 'false' && steps.plan.outputs.published == 'true'
+        env:
+          VERSION: ${{ steps.plan.outputs.version }}
+        run: echo "narraleaf-react@$VERSION is already on npm; nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"
