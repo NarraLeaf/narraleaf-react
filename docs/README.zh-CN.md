@@ -1,34 +1,35 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NarraLeaf/.github/refs/heads/master/doc/banner-md-transparent.png">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/NarraLeaf/.github/refs/heads/master/doc/banner-md-light.png">
-  <img alt="NarraLeaf Logo" src="https://raw.githubusercontent.com/NarraLeaf/.github/refs/heads/master/doc/banner-md-light.png">
+  <img alt="NarraLeaf Project" src="https://raw.githubusercontent.com/NarraLeaf/.github/refs/heads/master/doc/banner-md-light.png">
 </picture>
 
 <h1 align="center">NarraLeaf-React</h1>
 
-<h4 align="center">一个基于 React 的视觉小说播放器框架</h4>
+<h4 align="center">基于 React 的视觉小说播放器框架</h4>
+
+<p align="center"><a href="https://www.narraleaf.com/zh/docs/narraleaf-react">文档</a></p>
 
 <p align="center"><a href="../README.md">English</a> | 简体中文</p>
 
+## NarraLeaf-React 简介
 
-## 什么是 NarraLeaf-React?
+NarraLeaf-React 是轻量的前端视觉小说播放器  
+它专注于视觉小说的播放，因此用户界面可以方便地定制
 
-NarraLeaf-React 是一个轻量级的前端视觉小说播放器。  
-它专注于视觉小说播放，因此用户界面可以非常容易地定制。
+它不使用任何渲染库，可在任意 Web 平台上运行（例如 Electron）
 
-它不使用任何渲染库，可以在任何 Web 平台上使用（例如 Electron）。
+## 特点
 
-## 为什么是 NarraLeaf-React?
-
-- **轻量级**: NarraLeaf-React 是一个前端框架，不使用任何渲染库。
-- **可定制**: 您可以根据需要自定义 UI，甚至替换整个组件。
-- **易于使用**: 它易于使用，具有为开发人员构建的简单 API。基于面向对象的原则。
+- **轻量**：NarraLeaf-React 是前端框架，不使用任何渲染库
+- **可定制**：UI 可按需自定义，甚至可以替换整套组件
+- **易于使用**：API 简洁，面向开发者设计，基于面向对象原则
 
 ### 脚本
 
-NarraLeaf-React 使用 TypeScript 进行所有脚本编写，因此您无需学习全新的语言来使用它。
+NarraLeaf-React 的全部脚本均使用 TypeScript 编写，无需学习新的语言
 
-它还具有高度抽象和易于使用的API，例如：
+其 API 高度抽象、易于使用，例如：
 
 ```typescript
 import {Character, Menu, Scene, c, b} from "narraleaf-react";
@@ -65,9 +66,9 @@ scene1.action([
 ]);
 ```
 
-有关更多信息，请访问 [NarraLeaf-React 文档](https://www.narraleaf.com/zh/docs/narraleaf-react)。
+更多信息请访问 [NarraLeaf-React 文档](https://www.narraleaf.com/zh/docs/narraleaf-react)
 
-## 近期的引擎 API
+## 近期新增的引擎 API
 
 - `LiveGame.captureImage({ maxEdge, type, quality, backgroundColor })` 按所需尺寸绘制截图并只编码一次
 - `LiveGame.deserialize(save, { requireMatchingStory: true })` 在改变状态之前拒绝由另一个故事写出的存档
@@ -162,16 +163,16 @@ npm install narraleaf-react
   - [许可](https://www.narraleaf.com/zh/docs/narraleaf-react/info/license)
   - [不兼容的更改](https://www.narraleaf.com/zh/docs/narraleaf-react/info/incompatible-changes)
 
-阅读更多内容：[NarraLeaf-React 文档](https://www.narraleaf.com/zh/docs/narraleaf-react)。
+更多内容见 [NarraLeaf-React 文档](https://www.narraleaf.com/zh/docs/narraleaf-react)
 
 ## 许可
 
-> NarraLeaf-React 在 MPL-2.0 许可下发布。
+> NarraLeaf-React 以 MPL-2.0 许可证授权
 >
-> 我们在 2024 年 9 月 24 日更新了许可证。
+> 许可证已于 2024 年 9 月 24 日更新为 MPL-2.0
 
 ## 贡献
 
-我们欢迎所有贡献。  
-如果您有任何想法，请提出问题或拉取请求。
+欢迎任何形式的贡献  
+如有想法，请提交 issue 或 pull request
 

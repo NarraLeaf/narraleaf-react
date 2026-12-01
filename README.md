@@ -1,15 +1,16 @@
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NarraLeaf/.github/refs/heads/master/doc/banner-md-transparent.png">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/NarraLeaf/.github/refs/heads/master/doc/banner-md-light.png">
-  <img alt="NarraLeaf Logo" src="https://raw.githubusercontent.com/NarraLeaf/.github/refs/heads/master/doc/banner-md-light.png">
+  <img alt="NarraLeaf Project" src="https://raw.githubusercontent.com/NarraLeaf/.github/refs/heads/master/doc/banner-md-light.png">
 </picture>
 
 <h1 align="center">NarraLeaf-React</h1>
 
 <h4 align="center">A React visual novel player framework</h4>
 
-<p align="center">English | <a href="docs/README.zh-CN.md">简体中文</a></p>
+<p align="center"><a href="https://www.narraleaf.com/docs/narraleaf-react">Documentation</a></p>
 
+<p align="center">English | <a href="docs/README.zh-CN.md">简体中文</a></p>
 
 ## What is NarraLeaf-React?
 
