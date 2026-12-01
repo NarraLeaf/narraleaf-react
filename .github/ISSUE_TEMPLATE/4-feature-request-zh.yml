@@ -1,0 +1,59 @@
+name: 💡 功能建议
+description: 为 narraleaf-react 提出新功能或 API 建议
+title: "[Feature] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请先搜索[已有的 Issue](https://github.com/NarraLeaf/narraleaf-react/issues)。尚不成熟的想法可以先在 [Discussions](https://github.com/NarraLeaf/narraleaf-react/discussions) 中讨论
+  - type: textarea
+    id: problem
+    attributes:
+      label: 想解决的问题
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: 建议的 API
+      description: 你希望写出来的代码是什么样子
+      render: tsx
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 目前的替代做法
+  - type: dropdown
+    id: area
+    attributes:
+      label: 涉及的部分
+      multiple: true
+      options:
+        - Story 与 Scene
+        - 元素（Image、Text、Sound、Video、Layer）
+        - 动画与转场
+        - Player 与界面组件
+        - 存档与偏好设置（Storable、Preference）
+        - 插件
+        - 类型与构建
+        - 文档
+  - type: dropdown
+    id: breaking
+    attributes:
+      label: 是否破坏现有 API
+      options:
+        - 不破坏
+        - 可能破坏
+        - 不确定
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 确认事项
+      options:
+        - label: 我已搜索过已有的 Issue
+          required: true
+        - label: 我愿意参与实现
