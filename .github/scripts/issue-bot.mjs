@@ -110,7 +110,7 @@ async function gh(method, path, body) {
       'X-GitHub-Api-Version': '2022-11-28',
       'User-Agent': 'narraleaf-issue-bot',
     },
-    body: body ? JSON.stringify(body) : undefined,
+    ...(body ? { body: JSON.stringify(body) } : {}),
   });
   if (!res.ok) {
     const error = new Error(`${method} ${path} -> ${res.status} ${(await res.text()).slice(0, 300)}`);
@@ -239,7 +239,7 @@ function matchForm(forms, issue, answers) {
 }
 
 function isBlank(field, answer) {
-  if (answer == null) return true;
+  if (answer === null || answer === undefined) return true;
   if (field.type === 'checkboxes') {
     return field.options
       .filter((o) => o.required)
@@ -370,7 +370,7 @@ const escapeTitle = (s) =>
   String(s ?? '')
     .replace(/\s+/g, ' ')
     .trim()
-    .replace(/[\\`*_{}\[\]()<>#|~!]/g, '\\$&')
+    .replace(/[\\`*_{}[\]()<>#|~!]/g, '\\$&')
     .replace(/@/g, '@\u200b')
     .replace(/:\/\//g, ':/\u200b/')
     .slice(0, 200);
@@ -444,7 +444,7 @@ async function findDuplicates(issue, lang) {
 // ---------------------------------------------------------------------------------------------
 // Events
 
-const isBot = (user) => user?.type === 'Bot' || /\[bot\]$/.test(user?.login ?? '');
+const isBot = (user) => user?.type === 'Bot' || (user?.login ?? '').endsWith('[bot]');
 
 async function onIssue(event) {
   const issue = event.issue;
