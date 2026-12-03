@@ -1,26 +1,14 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Questions and Discussions
+  - name: 提问与讨论 / Questions and Discussions
     url: https://github.com/NarraLeaf/narraleaf-react/discussions
-    about: Ask how to use narraleaf-react or share ideas
-  - name: 提问与讨论
-    url: https://github.com/NarraLeaf/narraleaf-react/discussions
-    about: 使用上的疑问或想法交流
-  - name: Documentation
+    about: 使用上的疑问或想法交流 / Ask how to use narraleaf-react or share ideas
+  - name: 使用文档 / Documentation
     url: https://www.narraleaf.com/docs/narraleaf-react
-    about: Guides and API reference for narraleaf-react
-  - name: 使用文档
-    url: https://www.narraleaf.com/zh/docs/narraleaf-react
-    about: narraleaf-react 的使用指南与 API 参考
-  - name: Problems with NarraLeaf Studio
+    about: narraleaf-react 的使用指南与 API 参考 / Guides and API reference for narraleaf-react
+  - name: 使用 Studio 时遇到的问题 / Problems with NarraLeaf Studio
     url: https://github.com/NarraLeaf/NarraLeaf-Studio/issues/new/choose
-    about: Report problems you hit in Studio to the Studio repository
-  - name: 使用 Studio 时遇到的问题
-    url: https://github.com/NarraLeaf/NarraLeaf-Studio/issues/new/choose
-    about: 在 Studio 中遇到的问题请到 Studio 仓库提交
-  - name: Report a Security Vulnerability
+    about: 在 Studio 中遇到的问题请到 Studio 仓库提交 / Report problems you hit in Studio to the Studio repository
+  - name: 报告安全漏洞 / Report a Security Vulnerability
     url: https://github.com/NarraLeaf/narraleaf-react/security/advisories/new
-    about: Report it privately; do not open a public issue
-  - name: 报告安全漏洞
-    url: https://github.com/NarraLeaf/narraleaf-react/security/advisories/new
-    about: 请私密报告，不要公开提交 Issue
+    about: 请私密报告，不要公开提交 Issue / Report it privately; do not open a public issue
