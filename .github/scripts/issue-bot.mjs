@@ -27,41 +27,41 @@ import { join } from 'node:path';
 const TEXT = {
   en: {
     noTemplate: (links) =>
-      `Thanks for the report. This issue doesn't use one of the repository's issue templates, so we can't act on it yet and have closed it for now.\n\n` +
-      `The easiest fix is to open a new issue from a template:\n${links}\n\n` +
-      `Or edit this issue and add the template's sections. It reopens automatically once they're filled in.`,
+      `We've received your report, but it wasn't submitted with one of the repository's issue templates, so this issue has been closed.\n` +
+      `We recommend opening a new issue from a template:\n\n${links}\n\n` +
+      `Or edit this issue to match a template, and I'll reopen it.`,
     missing: (fields) =>
-      `Thanks for the report. This issue is missing required information, so we can't act on it yet and have closed it for now:\n${fields}\n\n` +
-      `Edit this issue to fill these in. It reopens automatically once you save.`,
-    fixed: `Thanks, the required information is all there now, so this issue has been reopened.`,
+      `We've received your report, but the following required information is missing, so this issue has been closed. Please edit this issue to add it, and I'll reopen it:\n\n${fields}`,
+    fixed: `This issue has been reopened. Thanks for the report, and please wait for a maintainer to confirm it.`,
     outdated: (reported, latest, url) =>
-      `You're on **${reported}**, and the latest version is **${latest}**. This may already be fixed: please ${url ? `[update](${url})` : 'update'} and try again, then let us know here whether it still happens.`,
+      `You reported this on version ${reported}, and the latest version is ${latest}.\n` +
+      `This may already be fixed in the latest version. Please ${url ? `[update to the latest version](${url})` : 'update to the latest version'} and try again. If it still happens, let us know here.`,
     duplicates: (lines) =>
-      `These issues may be the same problem:\n${lines}\n\n` +
-      `If one of them matches, add anything new over there and close this one. If none do, ignore this message and a maintainer will take a look.\n\n` +
-      `<sub>Found automatically and may be wrong.</sub>`,
+      `This issue may be the same as:\n\n${lines}\n\n` +
+      `If it's the same problem, add any new information to the original issue and close this one.\n` +
+      `If it isn't, ignore this message and wait for a maintainer to confirm.`,
     closedTag: ' (closed)',
-    reasonSep: ' — ',
-    duplicateOf: (n) => `Duplicate of #${n}\n\nThis is tracked in #${n}, so please continue there. Closing this one.`,
+    titleSep: ': ',
+    duplicateOf: (n) => `Duplicate of #${n}\n\nThis is tracked in #${n}, so please continue the discussion in #${n}. This issue has been closed.`,
   },
   zh: {
     noTemplate: (links) =>
-      `感谢反馈。这个 Issue 没有使用仓库的 Issue 模板，我们暂时无法处理，所以先关闭了\n\n` +
-      `最方便的做法是用模板重新提交：\n${links}\n\n` +
-      `也可以编辑这个 Issue，补上模板里的各个小节。补全后它会自动重新打开`,
+      `我们已收到您的反馈，但由于您未使用仓库的 Issues 模版提交，此 Issue 已关闭\n` +
+      `推荐的做法是使用模版重新提交：\n\n${links}\n\n` +
+      `或者编辑此 Issue，符合模版规则后我会重新将其打开`,
     missing: (fields) =>
-      `感谢反馈。这个 Issue 缺少以下必填信息，我们暂时无法处理，所以先关闭了：\n${fields}\n\n` +
-      `请编辑这个 Issue 补上这些内容，保存后它会自动重新打开`,
-    fixed: `必填信息已经补全，这个 Issue 已重新打开，感谢`,
+      `我们已收到您的反馈，但由于您未填写以下必填信息，此 Issue 已关闭。请编辑此 Issue 并补上以下内容，我会重新将其打开：\n\n${fields}`,
+    fixed: `此 Issue 已重新打开，感谢您的反馈，请等候维护者进行确认`,
     outdated: (reported, latest, url) =>
-      `你使用的版本是 **${reported}**，最新版本是 **${latest}**。这个问题可能已经修复，请先${url ? `[更新到最新版本](${url})` : '更新到最新版本'}再试一次，并在这里告诉我们结果`,
+      `您所反馈的版本为 ${reported}，当前最新版本为 ${latest}\n` +
+      `此问题可能已在最新版本中修复，请先${url ? `[更新到最新版本](${url})` : '更新到最新版本'}后再试一次，若问题仍然出现，请在此处告诉我们结果`,
     duplicates: (lines) =>
-      `以下 Issue 可能和这个是同一个问题：\n${lines}\n\n` +
-      `如果确实相同，可以把新的信息补充到原 Issue 里，并关闭这个 Issue；如果都不相同，请忽略这条消息，维护者会再确认\n\n` +
-      `<sub>由 AI 自动检索，可能有误</sub>`,
+      `我们检测到此 Issue 可能与以下问题相同：\n\n${lines}\n\n` +
+      `若问题相同，可以将新的信息补充到原 Issue 内，并关闭此 Issue\n` +
+      `若问题不相同，请忽略此消息，等候维护者进行确认`,
     closedTag: '（已关闭）',
-    reasonSep: '：',
-    duplicateOf: (n) => `Duplicate of #${n}\n\n这个问题已在 #${n} 中跟踪，请到那里继续讨论。这个 Issue 先关闭了`,
+    titleSep: '：',
+    duplicateOf: (n) => `Duplicate of #${n}\n\n此问题已在 #${n} 中跟踪，请到 #${n} 继续讨论。此 Issue 已关闭`,
   },
 };
 
@@ -365,15 +365,15 @@ const cosine = (a, b) => {
   return dot / Math.sqrt(na * nb);
 };
 
-// Model output goes into a public comment: no mentions, links or markup, one short line.
-const sanitize = (s) =>
+// Another issue's title is quoted into a comment: keep it as plain text, with no mentions, links or markup.
+const escapeTitle = (s) =>
   String(s ?? '')
-    .replace(/https?:\/\/\S+/g, '')
-    .replace(/[\[\]<>`*_~|#]/g, '')
-    .replace(/@/g, '@​')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 160);
+    .replace(/[\\`*_{}\[\]()<>#|~!]/g, '\\$&')
+    .replace(/@/g, '@\u200b')
+    .replace(/:\/\//g, ':/\u200b/')
+    .slice(0, 200);
 
 async function findDuplicates(issue, lang) {
   if (!MODELS_TOKEN) return;
@@ -434,8 +434,7 @@ async function findDuplicates(issue, lang) {
   const lines = matches
     .map((d) => {
       const other = byNumber.get(Number(d.number));
-      const reason = sanitize(d.reason);
-      return `- #${other.number}${other.state === 'closed' ? text.closedTag : ''}${reason ? `${text.reasonSep}${reason}` : ''}`;
+      return `- #${other.number}${other.state === 'closed' ? text.closedTag : ''}${text.titleSep}${escapeTitle(other.title)}`;
     })
     .join('\n');
   await upsertComment(issue, 'duplicates', text.duplicates(lines));
@@ -467,7 +466,7 @@ async function onIssue(event) {
 
   if (!result.ok) {
     const message = result.form
-      ? text.missing(result.missing.map((f) => `- **${f.label}**`).join('\n'))
+      ? text.missing(result.missing.map((f) => `- ${f.label}`).join('\n'))
       : text.noTemplate(
           forms
             .filter((f) => f.zh === (lang === 'zh'))
