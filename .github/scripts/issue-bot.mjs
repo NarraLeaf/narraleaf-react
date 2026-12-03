@@ -27,18 +27,18 @@ import { join } from 'node:path';
 const TEXT = {
   en: {
     noTemplate: (links) =>
-      `We've received your report, but it wasn't submitted with one of the repository's issue templates, so this issue has been closed.\n` +
+      `We've received your report, but it wasn't submitted with one of the repository's issue templates, so this issue has been closed.\\\n` +
       `We recommend opening a new issue from a template:\n\n${links}\n\n` +
       `Or edit this issue to match a template, and I'll reopen it.`,
     missing: (fields) =>
       `We've received your report, but the following required information is missing, so this issue has been closed. Please edit this issue to add it, and I'll reopen it:\n\n${fields}`,
     fixed: `This issue has been reopened. Thanks for the report, and please wait for a maintainer to confirm it.`,
     outdated: (reported, latest, url) =>
-      `You reported this on version ${reported}, and the latest version is ${latest}.\n` +
+      `You reported this on version ${reported}, and the latest version is ${latest}.\\\n` +
       `This may already be fixed in the latest version. Please ${url ? `[update to the latest version](${url})` : 'update to the latest version'} and try again. If it still happens, let us know here.`,
     duplicates: (lines) =>
       `This issue may be the same as:\n\n${lines}\n\n` +
-      `If it's the same problem, add any new information to the original issue and close this one.\n` +
+      `If it's the same problem, add any new information to the original issue and close this one.\\\n` +
       `If it isn't, ignore this message and wait for a maintainer to confirm.`,
     closedTag: ' (closed)',
     titleSep: ': ',
@@ -46,18 +46,18 @@ const TEXT = {
   },
   zh: {
     noTemplate: (links) =>
-      `我们已收到您的反馈，但由于您未使用仓库的 Issues 模版提交，此 Issue 已关闭\n` +
+      `我们已收到您的反馈，但由于您未使用仓库的 Issues 模版提交，此 Issue 已关闭\\\n` +
       `推荐的做法是使用模版重新提交：\n\n${links}\n\n` +
       `或者编辑此 Issue，符合模版规则后我会重新将其打开`,
     missing: (fields) =>
       `我们已收到您的反馈，但由于您未填写以下必填信息，此 Issue 已关闭。请编辑此 Issue 并补上以下内容，我会重新将其打开：\n\n${fields}`,
     fixed: `此 Issue 已重新打开，感谢您的反馈，请等候维护者进行确认`,
     outdated: (reported, latest, url) =>
-      `您所反馈的版本为 ${reported}，当前最新版本为 ${latest}\n` +
+      `您所反馈的版本为 ${reported}，当前最新版本为 ${latest}\\\n` +
       `此问题可能已在最新版本中修复，请先${url ? `[更新到最新版本](${url})` : '更新到最新版本'}后再试一次，若问题仍然出现，请在此处告诉我们结果`,
     duplicates: (lines) =>
       `我们检测到此 Issue 可能与以下问题相同：\n\n${lines}\n\n` +
-      `若问题相同，可以将新的信息补充到原 Issue 内，并关闭此 Issue\n` +
+      `若问题相同，可以将新的信息补充到原 Issue 内，并关闭此 Issue\\\n` +
       `若问题不相同，请忽略此消息，等候维护者进行确认`,
     closedTag: '（已关闭）',
     titleSep: '：',
