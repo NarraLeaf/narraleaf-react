@@ -1,0 +1,95 @@
+name: 🐛 报告 Bug
+description: 报告 narraleaf-react 中的问题
+title: "[Bug] "
+labels: ["bug"]
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢你花时间报告问题。提交前请先搜索[已有的 Issue](https://github.com/NarraLeaf/narraleaf-react/issues)
+
+        如果你是在 NarraLeaf Studio 中遇到的问题、没有直接编写代码，请到 [Studio 仓库](https://github.com/NarraLeaf/NarraLeaf-Studio/issues/new/choose)提交。使用上的疑问请发到 [Discussions](https://github.com/NarraLeaf/narraleaf-react/discussions)
+  - type: input
+    id: version
+    attributes:
+      label: narraleaf-react 版本
+      description: 运行 `npm ls narraleaf-react` 查看
+      placeholder: "1.5.0"
+    validations:
+      required: true
+  - type: input
+    id: react-version
+    attributes:
+      label: React／react-dom 版本
+      placeholder: "19.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: 运行环境
+      options:
+        - Vite
+        - Next.js
+        - Webpack 或 Create React App
+        - Electron
+        - 其他
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: 浏览器
+      multiple: true
+      options:
+        - Chrome 或 Edge
+        - Firefox
+        - Safari
+        - 移动端 WebView
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: 问题描述
+      description: 发生了什么
+    validations:
+      required: true
+  - type: input
+    id: repro-link
+    attributes:
+      label: 最小复现链接
+      description: GitHub 仓库、StackBlitz 或 CodeSandbox
+  - type: textarea
+    id: repro-code
+    attributes:
+      label: 复现代码
+      description: 没有链接时，请贴出能独立运行的最小代码
+      render: tsx
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望结果
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: 控制台报错
+      description: 请附上完整的调用栈
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 确认事项
+      options:
+        - label: 我已搜索过已有的 Issue
+          required: true
+        - label: 我已查看[不兼容变更](https://www.narraleaf.com/zh/docs/narraleaf-react/info/incompatible-changes)文档页
+          required: true
+        - label: 我已在最新版本上确认过
+        - label: 我愿意提交 PR 修复

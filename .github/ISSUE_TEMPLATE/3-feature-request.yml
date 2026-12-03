@@ -1,0 +1,60 @@
+name: 💡 Feature Request
+description: Suggest a new feature or API for narraleaf-react
+title: "[Feature] "
+labels: ["enhancement"]
+type: Feature
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please search the [existing issues](https://github.com/NarraLeaf/narraleaf-react/issues) first. Open-ended ideas can start in [Discussions](https://github.com/NarraLeaf/narraleaf-react/discussions).
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem to solve
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: Proposed API
+      description: What you would like the code to look like
+      render: tsx
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Current workaround
+  - type: dropdown
+    id: area
+    attributes:
+      label: Affected area
+      multiple: true
+      options:
+        - Story and Scene
+        - Elements (Image, Text, Sound, Video, Layer)
+        - Animation and transitions
+        - Player and UI components
+        - Saves and preferences (Storable, Preference)
+        - Plugins
+        - Types and build
+        - Documentation
+  - type: dropdown
+    id: breaking
+    attributes:
+      label: Does it break the existing API
+      options:
+        - "No"
+        - Possibly
+        - Not sure
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I have searched the existing issues
+          required: true
+        - label: I am willing to help implement it

@@ -1,0 +1,52 @@
+# Checks new issues against the issue forms, labels their area, reminds reporters on an old version,
+# and lists likely duplicates. The logic and every comment it writes are in .github/scripts/issue-bot.mjs.
+#
+# GitHub runs issue workflows from the default branch only, so changes here take effect once they
+# reach master.
+#
+# It comments as the NarraLeaf bot app when the ISSUE_BOT_APP_ID variable and ISSUE_BOT_PRIVATE_KEY
+# secret are set (the app needs Issues: read and write), and as github-actions[bot] otherwise.
+# Duplicate search always uses GitHub Models through the workflow's own token.
+name: Issue bot
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  issues: write
+  models: read
+
+concurrency:
+  group: issue-bot-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  triage:
+    if: ${{ !github.event.issue.pull_request && !endsWith(github.actor, '[bot]') && (github.event_name == 'issues' || startsWith(github.event.comment.body, '/duplicate')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+          persist-credentials: false
+
+      - id: app
+        if: ${{ vars.ISSUE_BOT_APP_ID != '' }}
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.ISSUE_BOT_APP_ID }}
+          private-key: ${{ secrets.ISSUE_BOT_PRIVATE_KEY }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: node .github/scripts/issue-bot.mjs
+        env:
+          GITHUB_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          MODELS_TOKEN: ${{ github.token }}

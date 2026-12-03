@@ -1,0 +1,94 @@
+name: 🐛 Bug Report
+description: Report a problem in narraleaf-react
+title: "[Bug] "
+labels: ["bug"]
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem. Please search the [existing issues](https://github.com/NarraLeaf/narraleaf-react/issues) first.
+
+        If you ran into this in NarraLeaf Studio without writing code yourself, please report it in the [Studio repository](https://github.com/NarraLeaf/NarraLeaf-Studio/issues/new/choose). Questions belong in [Discussions](https://github.com/NarraLeaf/narraleaf-react/discussions).
+  - type: input
+    id: version
+    attributes:
+      label: narraleaf-react version
+      description: Run `npm ls narraleaf-react`
+      placeholder: "1.5.0"
+    validations:
+      required: true
+  - type: input
+    id: react-version
+    attributes:
+      label: React / react-dom version
+      placeholder: "19.1.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Environment
+      options:
+        - Vite
+        - Next.js
+        - Webpack or Create React App
+        - Electron
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      multiple: true
+      options:
+        - Chrome or Edge
+        - Firefox
+        - Safari
+        - Mobile WebView
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: input
+    id: repro-link
+    attributes:
+      label: Minimal reproduction link
+      description: A GitHub repository, StackBlitz or CodeSandbox
+  - type: textarea
+    id: repro-code
+    attributes:
+      label: Reproduction code
+      description: Without a link, paste the smallest code that runs on its own
+      render: tsx
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: console
+    attributes:
+      label: Console errors
+      description: Include the full stack trace
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I have searched the existing issues
+          required: true
+        - label: I have read the [incompatible changes](https://www.narraleaf.com/docs/narraleaf-react/info/incompatible-changes) page
+          required: true
+        - label: I have confirmed this on the latest version
+        - label: I am willing to submit a pull request to fix it
