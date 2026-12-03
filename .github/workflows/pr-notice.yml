@@ -1,0 +1,43 @@
+# Tells a contributor their pull request now waits on a maintainer. This repository has no CI on
+# pull requests, so the notice goes out when the pull request is opened or marked ready for review.
+# Maintainers' own pull requests, drafts and bots get nothing. It comments once per pull request.
+#
+# pull_request_target runs from the default branch, so this takes effect once it reaches master.
+# It never checks out the pull request's code, so a fork cannot reach the write token.
+#
+# It comments as the NarraLeaf bot app when the ISSUE_BOT_APP_ID variable and ISSUE_BOT_PRIVATE_KEY
+# secret are set (the app needs Pull requests: read and write), and as github-actions[bot] otherwise.
+name: Pull request notice
+
+on:
+  pull_request_target:
+    types: [opened, reopened, ready_for_review]
+
+permissions:
+  issues: write
+  pull-requests: write
+
+jobs:
+  notice:
+    if: ${{ !github.event.pull_request.draft && !contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.pull_request.author_association) && !endsWith(github.event.pull_request.user.login, '[bot]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - id: app
+        if: ${{ vars.ISSUE_BOT_APP_ID != '' }}
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ vars.ISSUE_BOT_APP_ID }}
+          private-key: ${{ secrets.ISSUE_BOT_PRIVATE_KEY }}
+
+      - uses: actions/github-script@v7
+        with:
+          github-token: ${{ steps.app.outputs.token || github.token }}
+          script: |
+            const marker = '<!-- narraleaf-pr-notice -->';
+            const notice = '感谢您的贡献，请等待维护者审核';
+            const { owner, repo } = context.repo;
+            const issue_number = context.payload.pull_request.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number, per_page: 100 });
+            if (comments.some((c) => c.body?.startsWith(marker))) return;
+            await github.rest.issues.createComment({ owner, repo, issue_number, body: `${marker}\n${notice}` });
