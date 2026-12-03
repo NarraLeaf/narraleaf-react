@@ -2,6 +2,7 @@ name: 💡 功能建议
 description: 为 narraleaf-react 提出新功能或 API 建议
 title: "[Feature] "
 labels: ["enhancement"]
+type: Feature
 body:
   - type: markdown
     attributes:

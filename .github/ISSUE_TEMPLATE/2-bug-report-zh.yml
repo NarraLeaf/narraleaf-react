@@ -2,6 +2,7 @@ name: 🐛 报告 Bug
 description: 报告 narraleaf-react 中的问题
 title: "[Bug] "
 labels: ["bug"]
+type: Bug
 body:
   - type: markdown
     attributes:
